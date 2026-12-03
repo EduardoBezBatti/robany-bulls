@@ -57,8 +57,8 @@ p { margin: 0; }
 .hero__in { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .hero__note { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--brown-soft); margin-top: 22px; }
 .hero__photo, .about__photo { position: relative; display: grid; place-items: center; background: url('../img/hero.jpg') center/cover no-repeat, linear-gradient(135deg, #e9d9bd, #d9c29c); overflow: hidden; }
-.hero__photo { aspect-ratio: 1.24; border-radius: 40px 40px 120px 40px; }
-.about__photo { aspect-ratio: 0.9; border-radius: 40px 40px 40px 40px; background-image: url('../img/sobre.jpg'), linear-gradient(135deg, #e0cfae, #cdb88f); background-size: cover; background-position: center; }
+.hero__photo { aspect-ratio: 1.24; border-radius: 40px 40px 120px 40px; background-image: url('../img/vitrine.jpg'), linear-gradient(135deg, #e9d9bd, #d9c29c); }
+.about__photo { aspect-ratio: 0.9; border-radius: 40px 40px 40px 40px; background-image: url('../img/sobre.jpg'), linear-gradient(135deg, #e0cfae, #cdb88f); background-size: cover; background-position: center 12%; }
 .hero__paw { width: 38%; height: 38%; color: rgba(74, 59, 42, 0.18); }
 .chip { position: absolute; left: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 8px; background: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; font-size: 0.95rem; box-shadow: var(--shadow); }
 
