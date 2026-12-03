@@ -87,6 +87,8 @@ Não há etapa de build ou linter configurados. Para ativar o painel em `/admin/
 5. [Requisitos e validação](docs/REQUISITOS-E-VALIDACAO.md): rastreabilidade, verificações e limitações.
 6. [Contribuição](CONTRIBUTING.md): fluxo de desenvolvimento e revisão.
 7. [Administração](docs/ADMINISTRACAO.md): login, provisionamento, recuperação de senha e API protegida.
+8. [Publicação gratuita na Netlify](docs/NETLIFY.md): hospedagem sem servidor e sem custo, Atlas, variáveis e verificação.
+9. [Publicação na Vercel](docs/VERCEL.md): hospedagem sem servidor, variáveis de ambiente, Atlas e verificação.
 
 ## Personalização
 
