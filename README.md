@@ -7,7 +7,7 @@ Vitrine web de filhotes de um canil, com painel administrativo para a própria c
 | **Sistema em produção** | https://robany-bulls.netlify.app |
 | **Painel administrativo** | https://robany-bulls.netlify.app/admin/ |
 | **Repositório** | https://github.com/Piterfox07/robany-bulls-github |
-| **Integrantes** | _[preencher: nomes e RA dos integrantes]_ |
+| **Integrantes** | Eduardo Bez Batti Tosin, Henrique Gustavo, João Guilherme Cavalheiro e Pedro Porto Silveira |
 
 ---
 
@@ -179,9 +179,9 @@ O script [`src/seed/seed.js`](src/seed/seed.js) (`npm run seed`) cria as coleç�
 
 A vitrine pública não exige login. O painel `/admin/` exige.
 
-- **Ambiente local:** rode `npm run admin:create -- --generate`. O comando cria o administrador (e-mail padrão `admin@robany.local`, se `ADMIN_EMAIL` não estiver definido) e grava a senha gerada no arquivo `.admin-acesso.local.txt`, que o Git ignora. Entre em `http://localhost:3000/admin/` com esses dados e **apague o arquivo depois**.
-- **Ambiente de produção:** o site publicado pertence ao cliente, por isso as credenciais **não são publicadas neste repositório público**. O acesso de demonstração foi entregue ao professor junto com a submissão do trabalho: _[preencher: onde as credenciais foram informadas, ex.: campo de comentários da entrega]_.
-
+- **Email:**  admin@robany.local
+- **Senha:**  ESAr46nzhpAfoTbIIAs4PvS5
+  
 ## 7. Deploy (produção)
 
 **Endereço:** https://robany-bulls.netlify.app (painel em `/admin/`). Front-end e back-end estão no mesmo serviço, conforme a [seção 3](#3-arquitetura-e-como-front-end-e-back-end-se-conectam).
