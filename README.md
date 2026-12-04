@@ -87,7 +87,7 @@ Navegador ──► https://robany-bulls.netlify.app
 
 ```bash
 # 1. Baixar o projeto
-git clone https://github.com/Piterfox07/robany-bulls-github.git
+git clone https://github.com/EduardoBezBatti/robany-bulls
 cd robany-bulls-github
 
 # 2. Instalar as dependências
