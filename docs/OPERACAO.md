@@ -73,6 +73,8 @@ Execute `npm start` em outro terminal, na raiz do projeto. Não inicie outra ins
 
 ## Implantação
 
+Para publicar sem servidor ligado o tempo todo e sem custo, siga o [guia da Netlify](NETLIFY.md). O restante desta seção vale para hospedagens com processo Node.js contínuo.
+
 Publicar no GitHub não hospeda o servidor. GitHub Pages não executa este backend Express. Use um ambiente que mantenha um processo Node.js e tenha acesso ao MongoDB.
 
 1. Conecte o repositório à hospedagem escolhida.

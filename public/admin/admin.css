@@ -62,3 +62,15 @@ dialog h2 { font-size: 1.7rem; }
   dialog { padding: 24px; }
   .record-actions { flex-wrap: wrap; }
 }
+
+.photo-field { display: grid; gap: 10px; }
+.photo-field > span { font-weight: 700; font-size: .9rem; }
+.dropzone { display: grid; justify-items: center; gap: 12px; padding: 18px; border: 2px dashed var(--line); border-radius: 18px; background: var(--bg); cursor: pointer; text-align: center; transition: border-color .15s, background .15s; }
+.dropzone:hover, .dropzone:focus-visible, .dropzone.over { border-color: var(--moss); background: #fffcf6; outline: none; }
+.photo-preview { width: 100%; max-width: 320px; aspect-ratio: 1.4; object-fit: cover; border-radius: 14px; background: var(--sand); }
+.photo-preview[hidden] { display: none; }
+.dropzone-hint { margin: 0; color: var(--brown-soft); font-size: .9rem; }
+.photo-field .btn { justify-self: start; font-size: .85rem; padding: 8px 14px; }
+.photo-field .btn[hidden] { display: none; }
+.photo-message { margin: 0; font-size: .85rem; color: var(--brown-soft); min-height: 1.2em; }
+.photo-message.error { color: #9b2c1f; font-weight: 700; }

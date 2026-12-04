@@ -42,8 +42,7 @@ export function createAuth({ provisioning = false } = {}) {
   });
 }
 
-// Aguarda os índices obrigatórios antes de servir requisições ou encerrar o CLI.
-// O adaptador também cria índices em background; aqui falhas devem ser visíveis.
+// Cria os índices e deixa falhas visíveis (o adaptador só os cria em background).
 export async function ensureAuthIndexes(auth) {
   await auth.$context;
   const tables = getAuthTables(auth.options);

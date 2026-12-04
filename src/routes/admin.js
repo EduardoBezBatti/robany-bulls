@@ -3,10 +3,27 @@ const mongoose = require('mongoose');
 const Animal = require('../models/Animal');
 const Depoimento = require('../models/Depoimento');
 
+// Foto enviada pelo painel: o navegador reduz e comprime a imagem e manda como data URI (JPEG ou WebP).
+const DATA_IMAGE = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const MAX_FOTO = 300000; // caracteres (~220 KB de imagem)
+const MAX_URL = 2048;
+
+function fotoValida(valor) {
+  if (!valor) return true;
+  if (DATA_IMAGE.test(valor)) {
+    const bytes = Buffer.from(valor.slice(valor.indexOf(',') + 1), 'base64');
+    const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const webp = bytes.subarray(0, 4).toString('latin1') === 'RIFF' && bytes.subarray(8, 12).toString('latin1') === 'WEBP';
+    return jpeg || webp;
+  }
+  if (valor.length > MAX_URL) return false;
+  return /^https:\/\/[^\s]+$/i.test(valor) || /^\/(?![\/\\])[^\\\s]*$/.test(valor);
+}
+
 const animalFields = {
   nome: ['string', 100], raca: ['string', 100], cor: ['string', 100],
   sexo: ['enum', ['Macho', 'Fêmea']], idadeMeses: ['number'], pesoKg: ['number'],
-  preco: ['number'], imagem: ['image', 2048], status: ['enum', Animal.STATUS],
+  preco: ['number'], imagem: ['image', MAX_FOTO], status: ['enum', Animal.STATUS],
 };
 const depoimentoFields = {
   nome: ['string', 100], legenda: ['string', 160], texto: ['string', 3000],
@@ -22,8 +39,8 @@ function validate(body, fields) {
     if (['string', 'image'].includes(type)) {
       if (typeof value !== 'string' || value.length > limit) throw new Error(`Campo ${key} inválido.`);
       result[key] = value.trim();
-      if (type === 'image' && value && !/^https:\/\/[^\s]+$/i.test(value) && !/^\/(?![\/\\])[^\\\s]*$/.test(value)) {
-        throw new Error('A imagem precisa ser uma URL HTTPS ou caminho local iniciado por /.');
+      if (type === 'image' && !fotoValida(result[key])) {
+        throw new Error('A foto precisa ser uma imagem JPG, PNG ou WebP enviada pelo painel, ou uma URL HTTPS.');
       }
     } else if (type === 'enum') {
       if (!limit.includes(value)) throw new Error(`Campo ${key} inválido.`);
@@ -41,7 +58,7 @@ function validate(body, fields) {
   return result;
 }
 
-module.exports = function adminRoutes(auth, fromNodeHeaders) {
+function adminRoutes(auth, fromNodeHeaders) {
   const router = express.Router();
   router.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   router.use(async (req, res, next) => {
@@ -95,4 +112,8 @@ module.exports = function adminRoutes(auth, fromNodeHeaders) {
     });
   }
   return router;
-};
+}
+
+module.exports = adminRoutes;
+module.exports.validate = validate;
+module.exports.animalFields = animalFields;

@@ -8,7 +8,7 @@
       ['cor', 'Cor', 'text', true, 100], ['sexo', 'Sexo', ['Macho', 'Fêmea'], true],
       ['idadeMeses', 'Idade (meses)', 'number', true], ['pesoKg', 'Peso (kg)', 'number', true],
       ['preco', 'Preço (R$)', 'number', true], ['status', 'Disponibilidade', ['Disponível', 'Reservado', 'Vendido'], true],
-      ['imagem', 'Foto (URL HTTPS ou /img/arquivo.jpg)', 'text', false, 2048],
+      ['imagem', 'Foto do filhote', 'photo', false],
     ],
     depoimentos: [
       ['nome', 'Nome do cliente', 'text', true, 100], ['legenda', 'Legenda', 'text', false, 160],
@@ -16,6 +16,81 @@
       ['autorizado', 'Tenho autorização para publicar este depoimento', 'checkbox', false],
     ],
   };
+  const MAX_SIDE = 1000;       // maior lado, em pixels
+  const MAX_CHARS = 200000;    // tamanho alvo do texto da imagem (~150 KB)
+  const MAX_FILE = 20 * 1024 * 1024;
+
+  async function openBitmap(file) {
+    if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (_) {} }
+    const url = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file);
+    });
+    return new Promise((resolve, reject) => {
+      const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = url;
+    });
+  }
+  async function compressImage(file) {
+    if (!file.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem (JPG, PNG ou WebP).');
+    if (file.size > MAX_FILE) throw new Error('Esse arquivo é muito grande. Escolha uma foto de até 20 MB.');
+    let bitmap;
+    try { bitmap = await openBitmap(file); } catch (_) { throw new Error('Não consegui abrir essa imagem. Use JPG, PNG ou WebP.'); }
+    let scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.85, 0.75, 0.65, 0.55]) {
+        const url = canvas.toDataURL('image/jpeg', quality);
+        if (url.length <= MAX_CHARS) return url;
+      }
+      scale *= 0.8;
+    }
+    throw new Error('A foto ficou pesada demais. Tente uma imagem menor.');
+  }
+  // Impede o navegador de abrir a foto numa nova página se ela for solta fora da área certa.
+  window.addEventListener('dragover', event => event.preventDefault());
+  window.addEventListener('drop', event => event.preventDefault());
+
+  function photoField(current) {
+    const wrap = node('div', undefined, 'full-width photo-field');
+    const value = document.createElement('input'); value.type = 'hidden'; value.name = 'imagem'; value.value = current || '';
+    const picker = document.createElement('input'); picker.type = 'file'; picker.accept = 'image/*'; picker.hidden = true;
+    const zone = node('div', undefined, 'dropzone'); zone.tabIndex = 0; zone.setAttribute('role', 'button');
+    const preview = document.createElement('img'); preview.className = 'photo-preview'; preview.alt = 'Pré-visualização da foto';
+    const hint = node('p', undefined, 'dropzone-hint');
+    const remove = node('button', 'Remover foto', 'btn btn--outline'); remove.type = 'button';
+    const message = node('p', '', 'photo-message'); message.setAttribute('role', 'status');
+    function refresh() {
+      const has = Boolean(value.value);
+      preview.hidden = !has; remove.hidden = !has;
+      if (has) preview.src = value.value;
+      hint.textContent = has ? 'Para trocar, arraste outra foto aqui ou clique' : 'Arraste a foto do computador até aqui, ou clique para escolher';
+      zone.setAttribute('aria-label', has ? 'Trocar a foto do filhote' : 'Escolher a foto do filhote');
+    }
+    async function handle(file) {
+      if (!file) return;
+      message.classList.remove('error'); message.textContent = 'Preparando a foto…';
+      try { value.value = await compressImage(file); message.textContent = ''; }
+      catch (error) { message.classList.add('error'); message.textContent = error.message; }
+      refresh();
+    }
+    zone.addEventListener('click', () => picker.click());
+    zone.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); picker.click(); } });
+    ['dragenter', 'dragover'].forEach(name => zone.addEventListener(name, event => { event.preventDefault(); zone.classList.add('over'); }));
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', event => { event.preventDefault(); zone.classList.remove('over'); handle(event.dataTransfer.files[0]); });
+    picker.addEventListener('change', () => { handle(picker.files[0]); picker.value = ''; });
+    remove.addEventListener('click', () => { value.value = ''; message.textContent = ''; refresh(); });
+    zone.append(preview, hint);
+    wrap.append(node('span', 'Foto do filhote'), zone, remove, message, value, picker);
+    refresh();
+    return wrap;
+  }
+
   function node(tag, text, className) {
     const element = document.createElement(tag);
     if (text !== undefined) element.textContent = text;
@@ -102,6 +177,7 @@
     $('#editor-title').textContent = state.section === 'animais' ? (state.editId ? 'Editar filhote' : 'Novo filhote') : (state.editId ? 'Editar depoimento' : 'Novo depoimento');
     $('#editor-error').textContent = '';
     $('#fields').replaceChildren(...schemas[state.section].map(([key, title, type, required, max]) => {
+      if (type === 'photo') return photoField(record[key]);
       const label = node('label');
       const input = document.createElement(Array.isArray(type) ? 'select' : type === 'textarea' ? 'textarea' : 'input');
       input.name = key; input.required = required;

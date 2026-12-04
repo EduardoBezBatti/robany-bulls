@@ -48,6 +48,8 @@ O servidor carrega a configuração e registra Helmet, parser JSON, rate limit, 
 
 Rotas cuidam de HTTP e validação do identificador; serviços aplicam filtros; models definem dados. Consultas usam `lean()` e ordenam listagens por `createdAt` decrescente, sem critério secundário para empates. Better Auth é carregado como módulo ESM após conectar ao banco; seu handler é registrado antes do parser JSON, preservando o stream original.
 
+Na Netlify, `netlify/functions/api.js` importa `server.js` e executa o app Express como função, que atende só a API; a pasta `public` vem da CDN. A conexão com o MongoDB e o Better Auth são iniciados na primeira requisição que precisa deles e reaproveitados enquanto a instância viver. Veja [Publicação na Netlify](NETLIFY.md).
+
 ## Interface
 
 O JavaScript está isolado em uma função autoexecutável. Busca primeiro `/api/config`, configura os contatos e então carrega animais e depoimentos. Os detalhes ficam nos cards; não há tela ou modal separado para o endpoint individual.

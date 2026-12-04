@@ -1,4 +1,3 @@
-# Nada para compilar: o site é a pasta public e a API é a função em netlify/functions/api.js.
 [build]
   publish = "public"
   command = "echo Nada para compilar"
@@ -9,14 +8,14 @@
 [functions]
   node_bundler = "nft"
 
-# Todas as chamadas /api/* vão para a função (o Express recebe o caminho original).
+# /api/* vai para a função; o Express recebe o caminho original.
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
   status = 200
   force = true
 
-# Mesmos cabeçalhos que o Helmet aplica localmente (arquivos estáticos não passam pelo Express).
+# Os arquivos estáticos não passam pelo Helmet.
 [[headers]]
   for = "/*"
   [headers.values]

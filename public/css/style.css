@@ -32,13 +32,11 @@ p { margin: 0; }
 .caption--right { text-align: right; }
 .center { text-align: center; }
 
-/* Botões */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px; border-radius: 14px; font-weight: 700; font-family: inherit; font-size: 1rem; border: 0; cursor: pointer; transition: background .2s, transform .15s; }
 .btn--moss { background: var(--moss); color: #fff; }
 .btn--moss:hover { background: var(--moss-dark); transform: translateY(-1px); }
 .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; pointer-events: none; }
 
-/* Topo */
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
 .topbar__in { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; }
 .brand { display: flex; align-items: center; gap: 12px; }
@@ -52,7 +50,6 @@ p { margin: 0; }
 .menu-btn { display: none; background: none; border: 0; padding: 8px; cursor: pointer; }
 .menu-btn span { display: block; width: 24px; height: 2.5px; background: var(--brown); margin: 5px 0; border-radius: 2px; }
 
-/* Hero */
 .hero { padding: 56px 0 40px; }
 .hero__in { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .hero__note { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--brown-soft); margin-top: 22px; }
@@ -66,11 +63,9 @@ p { margin: 0; }
 .strip__in { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0; font-weight: 700; }
 .strip__in span { display: inline-flex; align-items: center; gap: 10px; }
 
-/* Seções */
 .section { padding: 84px 0; }
 .section--sand { background: var(--sand); }
 
-/* Vitrine */
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 24px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
 .count { font-size: 0.85rem; color: var(--brown-soft); }
@@ -98,7 +93,6 @@ p { margin: 0; }
 .empty__icon { width: 74px; height: 74px; border-radius: 50%; background: var(--sand); display: grid; place-items: center; }
 .empty p { color: var(--brown-soft); max-width: 46ch; }
 
-/* Sobre */
 .about { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px; align-items: center; }
 .values { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 16px; }
 .values li { display: flex; gap: 14px; align-items: flex-start; }
@@ -106,7 +100,6 @@ p { margin: 0; }
 .values strong { display: block; }
 .values small { color: var(--brown-soft); font-size: 0.86rem; }
 
-/* Depoimentos */
 .grid--tests { margin-top: 36px; }
 .test { background: var(--card); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 18px; }
 .stars { color: #a98055; letter-spacing: 3px; }
@@ -115,20 +108,17 @@ p { margin: 0; }
 .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--sand); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; }
 .test__who small { display: block; color: var(--brown-soft); font-size: 0.74rem; }
 
-/* CTA */
 .cta { background: var(--sand); border-radius: 40px; padding: 48px 40px; display: flex; justify-content: space-between; align-items: center; gap: 32px; margin: 20px auto 72px; }
 .cta h2 { max-width: 14ch; }
 .cta .sub { max-width: 46ch; }
 .cta__act { text-align: center; flex: none; }
 
-/* Rodapé */
 .footer { border-top: 1px solid var(--line); }
 .footer__in { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 32px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .footer__tag { color: var(--brown-soft); }
 .footer__wa { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; }
 .legal { font-size: 0.74rem; color: var(--brown-soft); padding: 22px 0 28px; }
 
-/* Responsivo */
 @media (max-width: 960px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
   .hero__in, .about { grid-template-columns: 1fr; gap: 36px; }

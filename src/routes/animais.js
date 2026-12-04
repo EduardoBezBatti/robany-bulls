@@ -10,6 +10,23 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+router.get('/:id/foto', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+    const foto = await service.buscarFoto(req.params.id);
+    if (!foto) return res.status(404).end();
+    res.set({
+      'Content-Type': foto.mime,
+      'Cache-Control': 'public, max-age=86400',
+      'Netlify-CDN-Cache-Control': 'public, max-age=86400',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.send(foto.buffer);
+  } catch (e) {
+    next(e);
+  }
+});
+
 router.get('/:id', async (req, res, next) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) {

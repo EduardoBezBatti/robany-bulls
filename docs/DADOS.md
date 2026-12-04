@@ -15,7 +15,7 @@ O [painel administrativo](ADMINISTRACAO.md) permite gerenciar os registros com a
 | `idadeMeses` | Number | Obrigatório; mínimo 0 |
 | `pesoKg` | Number | Obrigatório; mínimo 0 |
 | `preco` | Number | Obrigatório; mínimo 0; em reais |
-| `imagem` | String | Padrão vazio; foto enviada pelo painel (data URI JPEG/WebP), URL HTTPS ou caminho local |
+| `imagem` | String | Padrão vazio; URL de foto |
 | `status` | String | `Disponível`, `Reservado` ou `Vendido`; padrão `Disponível`; indexado |
 
 Não há validação de inteiro para idade ou de formato da URL da foto. O preço é exibido sem casas decimais no frontend, mas o banco armazena o número informado.
@@ -70,8 +70,6 @@ db.depoimentos.insertOne({
 Após obter e registrar autorização real fora da aplicação, altere o registro correspondente para `autorizado: true`. Para retirar sua exibição, volte a `false`. Recarregue a página após alterações; não é necessário reiniciar o servidor.
 
 ## Imagens
-
-Pelo painel administrativo, a foto é enviada arrastando o arquivo: o navegador a reduz e comprime e ela é guardada no próprio campo `imagem`. A API pública devolve para esses casos um endereço curto (`/api/animais/:id/foto`), não o conteúdo da imagem.
 
 `imagem` pode conter URL HTTPS pública ou caminho da própria origem, como `/img/filhote.jpg`. Nesse caso, crie `public/img` e acrescente arquivos autorizados. A capa usa `public/img/hero.jpg`; a seção sobre usa `public/img/sobre.jpg`. Sem eles, permanecem gradientes e ícones, com possíveis 404 no navegador. Imagens dos cards têm fallback em caso de erro.
 

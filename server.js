@@ -10,12 +10,10 @@ const depoimentosRoutes = require('./src/routes/depoimentos');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ON_NETLIFY = process.env.SERVERLESS_HOST === 'netlify'; // definido em netlify/functions/api.js
-const SERVERLESS = Boolean(process.env.VERCEL) || ON_NETLIFY;
 
 app.disable('x-powered-by');
-// Em hospedagem serverless há um proxy na frente: sem isso, req.ip seria o IP interno da
-// plataforma e todos os visitantes dividiriam o mesmo limite de requisições.
-if (SERVERLESS) app.set('trust proxy', 1);
+// Sem isso, atrás do proxy da Netlify todos os visitantes dividiriam o mesmo limite de requisições.
+if (ON_NETLIFY) app.set('trust proxy', 1);
 app.use(
   helmet({
     contentSecurityPolicy: {
@@ -32,9 +30,6 @@ app.use(
 );
 app.use('/api', rateLimit({ windowMs: 60 * 1000, max: 120 }));
 
-// ---------- Administração (Better Auth) ----------
-// Carregada sob demanda e uma única vez por instância: visitantes da vitrine
-// não pagam o custo de iniciar a autenticação.
 let adminPromise = null;
 
 async function initAdmin() {
@@ -42,17 +37,12 @@ async function initAdmin() {
     console.log('Para configurar o administrador: npm run admin:create');
     return null;
   }
-  // Na Vercel, se a URL não foi informada, usa o domínio de produção do projeto.
-  if (!process.env.BETTER_AUTH_URL && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    process.env.BETTER_AUTH_URL = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
-  }
   await connectDB();
   const { createAuth, ensureAuthIndexes } = await import('./src/config/auth.mjs');
   const { toNodeHandler, fromNodeHeaders } = await import('better-auth/node');
   const auth = createAuth();
-  // Os índices são criados por `npm run admin:create`; evitar refazê-los a cada
-  // inicialização a frio deixa a primeira requisição mais rápida.
-  if (!SERVERLESS) await ensureAuthIndexes(auth);
+  // Na Netlify os índices já foram criados por `npm run admin:create`.
+  if (!ON_NETLIFY) await ensureAuthIndexes(auth);
   return {
     authHandler: toNodeHandler(auth),
     adminHandler: require('./src/routes/admin')(auth, fromNodeHeaders),
@@ -62,14 +52,13 @@ async function initAdmin() {
 function loadAdmin() {
   if (!adminPromise) {
     adminPromise = initAdmin().catch((e) => {
-      adminPromise = null; // tenta de novo na próxima requisição
+      adminPromise = null;
       throw e;
     });
   }
   return adminPromise;
 }
 
-// Falhas de configuração viram 503 (com o motivo real no log) em vez de derrubar a vitrine.
 async function getAdmin() {
   try {
     return await loadAdmin();
@@ -89,20 +78,18 @@ const withDb = async (req, res, next) => {
   }
 };
 
-// Respostas públicas ficam 60 s no cache da CDN (e podem ser servidas por mais 5 min
-// enquanto atualizam). Isso reduz as chamadas ao servidor e ao banco, que é o que consome o plano.
+// Cache de 60 s na CDN para poupar a função e o banco.
 const publicCache = (req, res, next) => {
-  if (SERVERLESS && req.method === 'GET') {
+  if (ON_NETLIFY && req.method === 'GET') {
     res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
-    if (ON_NETLIFY) res.set('Netlify-CDN-Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set('Netlify-CDN-Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   }
   next();
 };
 
 app.use('/api/auth', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
-  // Sobrescreve qualquer valor enviado pelo cliente com o IP resolvido pelo Express.
-  // Na Netlify, o IP real vem num cabeçalho que a própria plataforma define.
+  // Sobrescreve o valor enviado pelo cliente; na Netlify o IP vem de um cabeçalho da plataforma.
   req.headers['x-robany-client-ip'] = (ON_NETLIFY && req.headers['x-nf-client-connection-ip']) || req.ip;
   const admin = await getAdmin();
   if (!admin) return res.status(503).json({ erro: 'Acesso administrativo não configurado.' });
@@ -120,7 +107,6 @@ app.use('/api/admin', async (req, res, next) => {
   return admin.adminHandler(req, res, next);
 });
 
-// Configuração pública (número do WhatsApp vem de variável de ambiente)
 app.get('/api/config', publicCache, (req, res) => {
   const numero = (process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '');
   res.json({ whatsapp: numero || null, negocio: 'Robany Bulls Poms' });
@@ -129,11 +115,9 @@ app.use('/api/animais', withDb, publicCache, animaisRoutes);
 app.use('/api/depoimentos', withDb, publicCache, depoimentosRoutes);
 app.use('/api', (req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));
 
-// Localmente o Express serve a pasta public. Na Netlify/Vercel ela é servida direto pela CDN
-// e os cabeçalhos de segurança vêm do netlify.toml / vercel.json.
+// Na Netlify a pasta public é servida pela CDN.
 app.use(express.static(path.join(__dirname, 'public')));
 
-// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
   res.set('Cache-Control', 'no-store');
@@ -142,8 +126,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erro: 'Erro interno do servidor.' });
 });
 
-// A Netlify (netlify/functions/api.js) e a Vercel importam este arquivo e usam o app exportado. Rodando com `npm start`,
-// conecta ao banco e abre a porta como antes (e falha logo se algo estiver errado).
+// Execução local (`npm start`); na Netlify o app é importado por netlify/functions/api.js.
 if (require.main === module) {
   connectDB()
     .then(() => loadAdmin())

@@ -11,7 +11,7 @@ const animalSchema = new mongoose.Schema(
     idadeMeses: { type: Number, required: true, min: 0 },
     pesoKg: { type: Number, required: true, min: 0 },
     preco: { type: Number, required: true, min: 0 },
-    imagem: { type: String, default: '' }, // URL da foto (somente com autorização)
+    imagem: { type: String, default: '' },
     status: { type: String, enum: STATUS, default: 'Disponível', index: true },
   },
   { timestamps: true }

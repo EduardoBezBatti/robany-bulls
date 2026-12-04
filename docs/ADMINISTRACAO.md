@@ -66,7 +66,7 @@ O handler sobrescreve `X-Robany-Client-IP` com `req.ip` antes de entregá-lo ao 
 
 O adaptador usa as coleções `user`, `account`, `session`, `verification` e `rateLimit` conforme necessário. Senhas com hash e tokens de sessão são dados privados; nunca os exponha por endpoints públicos. As coleções de catálogo continuam separadas. O seed não apaga contas nem sessões, mas ainda apaga todos os filhotes e depoimentos.
 
-O adaptador cria índices automaticamente. Foi configurado sem transações para suportar MongoDB standalone; uma falha intermediária no provisionamento pode exigir inspeção das coleções antes de repetir o comando. Produção requer HTTPS e revisão da configuração de rede/proxy; não confie em cabeçalhos encaminhados de clientes arbitrários. Não foram implementados MFA, trilha de auditoria ou múltiplos níveis de administrador.
+O adaptador cria índices automaticamente. Foi configurado sem transações para suportar MongoDB standalone; uma falha intermediária no provisionamento pode exigir inspeção das coleções antes de repetir o comando. Produção requer HTTPS e revisão da configuração de rede/proxy; não confie em cabeçalhos encaminhados de clientes arbitrários. Não foram implementados MFA, trilha de auditoria, upload de fotos ou múltiplos níveis de administrador.
 
 ## API protegida
 

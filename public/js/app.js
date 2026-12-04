@@ -32,7 +32,6 @@
   const lower = (s) => String(s || '').toLowerCase();
   const idade = (m) => (m === 1 ? '1 mês' : `${m} meses`);
 
-  // ---------- WhatsApp (RF05 / RN02) ----------
   function waLink(msg) {
     return `https://wa.me/${state.whatsapp}?text=${encodeURIComponent(msg)}`;
   }
@@ -52,7 +51,6 @@
     if (state.whatsapp) document.querySelectorAll('.js-wa-note').forEach((n) => (n.hidden = true));
   }
 
-  // ---------- Vitrine (RF01, RF02) ----------
   function cardAnimal(a) {
     const img = el('div', { class: 'card__img' });
     const ph = icon('i-paw', 'ico ph');
@@ -100,15 +98,20 @@
     applyWhatsApp();
   }
 
-  // ---------- Depoimentos (RF04) ----------
   function iniciais(nome) {
     return String(nome).replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
+  }
+
+  // Sem depoimentos publicados, a seção some e o link do menu também (senão ele não leva a lugar nenhum).
+  function esconderDepoimentos() {
+    $('#depoimentos').hidden = true;
+    document.querySelectorAll('a[href="#depoimentos"]').forEach((a) => { a.hidden = true; });
   }
 
   function renderDepoimentos(lista) {
     const box = $('#tests');
     const section = $('#depoimentos');
-    if (!lista.length) { section.hidden = true; return; }
+    if (!lista.length) { esconderDepoimentos(); return; }
     lista.forEach((d) => {
       box.append(el('article', { class: 'test' },
         el('div', { class: 'stars', 'aria-label': `${d.estrelas || 5} de 5 estrelas`, text: '★'.repeat(d.estrelas || 5) }),
@@ -119,7 +122,6 @@
     });
   }
 
-  // ---------- API ----------
   async function getJSON(url) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -140,10 +142,9 @@
         $('#loading').textContent = 'Não foi possível carregar os filhotes agora. Tente novamente em instantes.';
       });
 
-    getJSON('/api/depoimentos').then(renderDepoimentos).catch(() => { $('#depoimentos').hidden = true; });
+    getJSON('/api/depoimentos').then(renderDepoimentos).catch(esconderDepoimentos);
   }
 
-  // ---------- Menu mobile ----------
   const menuBtn = $('#menuBtn');
   const nav = $('#nav');
   menuBtn.addEventListener('click', () => {

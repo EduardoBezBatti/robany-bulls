@@ -2,11 +2,9 @@
 
 Este guia publica a vitrine **sem custo e sem computador ligado**: o site (pasta `public`) é servido pela CDN da Netlify e a API roda como função, só quando alguém acessa. O banco é o MongoDB Atlas (plano Free).
 
-## Por que Netlify e não Vercel
+## Custo
 
-O plano gratuito da Vercel (Hobby) é restrito a uso pessoal e não comercial. O plano gratuito da Netlify permite uso comercial, segundo as fontes consultadas, e tem limite fixo de 300 créditos por mês, sem cobrança extra: ao esgotar, o site é pausado em vez de gerar fatura. Confirme as regras atuais em netlify.com/pricing antes de entregar ao cliente. Uma vitrine com cache de 60 s consome poucos créditos.
-
-O projeto continua compatível com a Vercel (veja [VERCEL.md](VERCEL.md)), mas só com plano pago para uso comercial.
+O plano gratuito da Netlify permite uso comercial, segundo as fontes consultadas, e tem limite fixo de 300 créditos por mês, sem cobrança extra: ao esgotar, o site é pausado em vez de gerar fatura. Confirme as regras atuais em netlify.com/pricing. Uma vitrine com cache de 60 s consome poucos créditos.
 
 ## O que foi adicionado ao projeto
 
@@ -53,7 +51,7 @@ Envie o projeto para um repositório no GitHub (o `.gitignore` já exclui `.env`
 ### 4. Netlify
 
 1. Em app.netlify.com, **Add new project > Import an existing project** e escolha o repositório. As configurações vêm do `netlify.toml`.
-2. Em **Site configuration > Environment variables**, cadastre:
+2. Em **Project configuration > Environment variables**, cadastre:
 
 | Variável | Valor |
 | --- | --- |
