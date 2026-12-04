@@ -6,7 +6,7 @@ Vitrine web de filhotes de um canil, com painel administrativo para a própria c
 |---|---|
 | **Sistema em produção** | https://robany-bulls.netlify.app |
 | **Painel administrativo** | https://robany-bulls.netlify.app/admin/ |
-| **Repositório** | https://github.com/Piterfox07/robany-bulls-github |
+| **Repositório** | https://github.com/EduardoBezBatti/robany-bulls |
 | **Integrantes** | Eduardo Bez Batti Tosin, Henrique Gustavo, João Guilherme Cavalheiro e Pedro Porto Silveira |
 
 ---
@@ -175,11 +175,11 @@ O script [`src/seed/seed.js`](src/seed/seed.js) (`npm run seed`) cria as coleç�
 
 > ⚠️ **O seed apaga todos os filhotes e depoimentos da base configurada.** Use só em uma base de desenvolvimento, **nunca em produção**. Ele não apaga contas de administrador.
 
-## 6. Usuário de teste / credenciais de demonstração
+## 6. Usuário / Senha
 
 A vitrine pública não exige login. O painel `/admin/` exige.
 
-- **email:** admin@robany.local
+- **Usuário:** admin@robany.local
 - **Senha:** ESAr46nzhpAfoTbIIAs4PvS5
 
 ## 7. Deploy (produção)
