@@ -66,7 +66,7 @@ O handler sobrescreve `X-Robany-Client-IP` com `req.ip` antes de entregá-lo ao 
 
 O adaptador usa as coleções `user`, `account`, `session`, `verification` e `rateLimit` conforme necessário. Senhas com hash e tokens de sessão são dados privados; nunca os exponha por endpoints públicos. As coleções de catálogo continuam separadas. O seed não apaga contas nem sessões, mas ainda apaga todos os filhotes e depoimentos.
 
-O adaptador cria índices automaticamente. Foi configurado sem transações para suportar MongoDB standalone; uma falha intermediária no provisionamento pode exigir inspeção das coleções antes de repetir o comando. Produção requer HTTPS e revisão da configuração de rede/proxy; não confie em cabeçalhos encaminhados de clientes arbitrários. Não foram implementados MFA, trilha de auditoria, upload de fotos ou múltiplos níveis de administrador.
+O adaptador cria índices automaticamente. Foi configurado sem transações para suportar MongoDB standalone; uma falha intermediária no provisionamento pode exigir inspeção das coleções antes de repetir o comando. Produção requer HTTPS e revisão da configuração de rede/proxy; não confie em cabeçalhos encaminhados de clientes arbitrários. Não foram implementados MFA, trilha de auditoria ou múltiplos níveis de administrador.
 
 ## API protegida
 
@@ -95,3 +95,18 @@ npm test
 A suíte exige MongoDB acessível e cria uma base temporária `robany_test_<identificador aleatório>`, encerrando o servidor auxiliar e removendo apenas essa base no final. Testa login incorreto/correto, cadastro bloqueado, permissão por e-mail, cookies, CSRF nas escritas, validação de dados, operações no catálogo e depoimentos, reflexo público, senha, revogação, logout e rate limit. Não executa seed na base da aplicação.
 
 Referências: [integração Express](https://better-auth.com/docs/integrations/express), [adaptador MongoDB](https://better-auth.com/docs/adapters/mongo), [e-mail e senha](https://better-auth.com/docs/authentication/email-password).
+
+## Fotos dos filhotes
+
+No formulário de filhote, a área **Foto do filhote** aceita uma imagem do computador: arraste o arquivo até ela ou clique para escolher (JPG, PNG ou WebP).
+
+- O próprio navegador reduz a foto (maior lado de 1000 px) e a comprime antes de enviar, então não é preciso preparar o arquivo.
+- A foto é guardada no banco (MongoDB Atlas), junto com os dados do filhote. Não há serviço extra nem custo.
+- Para trocar, arraste outra foto sobre a atual. Para tirar, use **Remover foto**.
+- A vitrine pode levar até cerca de 1 minuto para mostrar a foto nova (cache).
+- Cada foto ocupa cerca de 100 a 150 KB; o plano gratuito do Atlas (512 MB) comporta milhares delas.
+- Fotos antigas cadastradas por link (URL HTTPS) continuam funcionando.
+
+## Depoimentos na vitrine
+
+A seção e o link "Depoimentos" do menu só aparecem quando existe ao menos um depoimento marcado com **"Tenho autorização para publicar este depoimento"**. Sem nenhum publicado, os dois ficam ocultos.

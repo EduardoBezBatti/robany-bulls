@@ -7,6 +7,7 @@ Base local: `http://localhost:3000`. Os endpoints públicos abaixo não exigem a
 | GET | `/api/config` | Configuração pública |
 | GET | `/api/animais` | Array de animais disponíveis |
 | GET | `/api/animais/:id` | Um animal disponível |
+| GET | `/api/animais/:id/foto` | Foto enviada pelo painel, como imagem (JPEG/WebP); 404 se não houver |
 | GET | `/api/depoimentos` | Array de depoimentos autorizados |
 
 ## GET /api/config
